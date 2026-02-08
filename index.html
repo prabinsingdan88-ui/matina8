@@ -1,0 +1,2342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATINA CAFE & RESTRO - Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #d4af37;
+            --primary-dark: #b8941f;
+            --secondary: #8b0000;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--dark) 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .logo span {
+            color: white;
+            font-weight: 300;
+        }
+        
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .mode-btn {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .mode-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+            border-color: var(--primary);
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 20px 0;
+            min-height: calc(100vh - 140px);
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Common Card */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .table-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .table-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .table-card.occupied {
+            border-color: var(--danger);
+            background: linear-gradient(135deg, #fff5f5, #ffffff);
+        }
+        
+        .table-card.available {
+            border-color: var(--success);
+        }
+        
+        .table-card.reserved {
+            border-color: var(--warning);
+            background: linear-gradient(135deg, #fff9db, #ffffff);
+        }
+        
+        .table-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .table-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 20px;
+            margin-top: 8px;
+            display: inline-block;
+        }
+        
+        .table-status.occupied {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .table-status.available {
+            background: var(--success);
+            color: white;
+        }
+        
+        .table-status.reserved {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        /* Menu Items */
+        .menu-categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .category-btn {
+            padding: 8px 15px;
+            background: var(--light-gray);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .menu-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--light-gray);
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .menu-item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .menu-item-price {
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .menu-item-price::before {
+            content: "NPR ";
+        }
+        
+        /* Order Items */
+        .order-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .order-item-info {
+            flex-grow: 1;
+        }
+        
+        .order-item-name {
+            font-weight: 500;
+        }
+        
+        .order-item-mod {
+            font-size: 12px;
+            color: var(--gray);
+            font-style: italic;
+        }
+        
+        .order-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .qty-btn {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #6a0000;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        /* Kitchen Display */
+        .kitchen-orders {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .kitchen-order {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--primary);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+        }
+        
+        .kitchen-order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .kitchen-order-table {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--secondary);
+        }
+        
+        .kitchen-order-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .kitchen-mute-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        /* Admin Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Billing Section */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .payment-method {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            border: 2px solid var(--light-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-method.active {
+            border-color: var(--primary);
+            background: #fffdf5;
+        }
+        
+        .payment-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
+        /* History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .history-table th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .history-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tables-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .menu-items {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .kitchen-orders {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .logo h1 {
+                font-size: 22px;
+            }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--success);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .notification.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        .notification.warning {
+            background: var(--warning);
+            color: var(--dark);
+        }
+        
+        /* Stock Indicator */
+        .stock-indicator {
+            height: 6px;
+            width: 100%;
+            background: var(--light-gray);
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .stock-level {
+            height: 100%;
+            border-radius: 3px;
+        }
+        
+        .stock-level.high {
+            background: var(--success);
+            width: 80% !important;
+        }
+        
+        .stock-level.medium {
+            background: var(--warning);
+            width: 50% !important;
+        }
+        
+        .stock-level.low {
+            background: var(--danger);
+            width: 20% !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>MATINA <span>CAFE & RESTRO</span></h1>
+            </div>
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="waiter">Waiter Mode</button>
+                <button class="mode-btn" data-mode="kitchen">Kitchen Display</button>
+                <button class="mode-btn" data-mode="admin">Admin Dashboard</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Waiter Mode -->
+            <section class="section active" id="waiter-section">
+                <div class="card">
+                    <div class="card-title">
+                        <span>Tables (50 Tables)</span>
+                        <button class="btn btn-primary" id="new-order-btn">
+                            <i class="fas fa-plus"></i> New Order
+                        </button>
+                    </div>
+                    <div class="tables-grid" id="tables-container">
+                        <!-- Tables will be dynamically generated here -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Menu Items (NPR)</div>
+                    <div class="menu-categories" id="menu-categories">
+                        <!-- Categories will be dynamically generated here -->
+                    </div>
+                    <div class="menu-items" id="menu-items">
+                        <!-- Menu items will be dynamically generated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Kitchen Display -->
+            <section class="section" id="kitchen-section">
+                <div class="card">
+                    <div class="card-title">
+                        <span>Kitchen Orders Display</span>
+                        <div>
+                            <button class="btn btn-warning" id="check-all-btn">
+                                <i class="fas fa-check-circle"></i> Check All
+                            </button>
+                            <button class="btn btn-secondary" id="mute-alarm-btn">
+                                <i class="fas fa-volume-up"></i> Mute Alarm
+                            </button>
+                        </div>
+                    </div>
+                    <div class="kitchen-orders" id="kitchen-orders">
+                        <!-- Kitchen orders will be dynamically generated here -->
+                    </div>
+                </div>
+                
+                <button class="btn btn-danger kitchen-mute-btn" id="kitchen-mute-toggle">
+                    <i class="fas fa-volume-mute"></i> Mute All Alarms
+                </button>
+            </section>
+
+            <!-- Admin Dashboard -->
+            <section class="section" id="admin-section">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Sales</div>
+                        <div class="stat-value" id="today-sales">NPR 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Monthly Sales</div>
+                        <div class="stat-value" id="monthly-sales">NPR 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Yearly Sales</div>
+                        <div class="stat-value" id="yearly-sales">NPR 0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Open Tables</div>
+                        <div class="stat-value" id="open-tables">0</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">
+                        <span>Live Tables & Reservations</span>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" id="add-expense-btn">
+                                <i class="fas fa-plus"></i> Add Expense
+                            </button>
+                            <button class="btn btn-success" id="create-due-btn">
+                                <i class="fas fa-user-plus"></i> Create Due Account
+                            </button>
+                            <button class="btn btn-warning" id="view-history-btn">
+                                <i class="fas fa-history"></i> View History
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tables-grid" id="admin-tables-container">
+                        <!-- Admin tables view will be dynamically generated here -->
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Sales & Settlement Details</div>
+                    <div class="history-table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Table</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-history">
+                                <!-- Sales history will be dynamically generated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-title">Stock Management</div>
+                    <div class="menu-items" id="stock-items">
+                        <!-- Stock items will be dynamically generated here -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- New Order Modal -->
+    <div class="modal" id="order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">New Order - Table <span id="modal-table-number">1</span></h3>
+                <button class="close-btn" id="close-order-modal">&times;</button>
+            </div>
+            <div class="order-items" id="order-items-list">
+                <!-- Order items will be dynamically generated here -->
+            </div>
+            <div class="order-total">
+                <h4>Total: <span id="order-total-amount">NPR 0</span></h4>
+            </div>
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn btn-primary" id="modify-order-btn">
+                    <i class="fas fa-edit"></i> Modify Order
+                </button>
+                <button class="btn btn-success" id="send-to-kitchen-btn">
+                    <i class="fas fa-paper-plane"></i> Send to Kitchen
+                </button>
+                <button class="btn btn-secondary" id="save-order-btn">
+                    <i class="fas fa-save"></i> Save Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Modal -->
+    <div class="modal" id="billing-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Settle Bill - Table <span id="billing-table-number">1</span></h3>
+                <button class="close-btn" id="close-billing-modal">&times;</button>
+            </div>
+            <div class="order-items" id="billing-items-list">
+                <!-- Billing items will be dynamically generated here -->
+            </div>
+            <div class="order-total">
+                <h4>Total Amount: <span id="billing-total-amount">NPR 0</span></h4>
+            </div>
+            
+            <div class="payment-section">
+                <h4>Payment Method</h4>
+                <div class="payment-methods">
+                    <div class="payment-method" data-method="cash">
+                        <div>Cash</div>
+                        <input type="number" class="payment-input" id="cash-amount" placeholder="NPR Amount">
+                    </div>
+                    <div class="payment-method" data-method="card">
+                        <div>Card</div>
+                        <input type="number" class="payment-input" id="card-amount" placeholder="NPR Amount">
+                    </div>
+                    <div class="payment-method" data-method="fonepay">
+                        <div>Fonepay</div>
+                        <input type="number" class="payment-input" id="fonepay-amount" placeholder="NPR Amount">
+                    </div>
+                    <div class="payment-method" data-method="due">
+                        <div>Due/Credit</div>
+                        <input type="number" class="payment-input" id="due-amount" placeholder="NPR Amount">
+                        <select class="payment-input" id="due-account-select">
+                            <option value="">Select Due Account</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="payment-summary" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 4px;">
+                    <div>Paid Total: <span id="paid-total">NPR 0</span></div>
+                    <div>Remaining: <span id="remaining-amount">NPR 0</span></div>
+                </div>
+                
+                <div class="btn-group" style="margin-top: 20px;">
+                    <button class="btn btn-success" id="settle-bill-btn">
+                        <i class="fas fa-check-circle"></i> Settle Bill
+                    </button>
+                    <button class="btn btn-warning" id="split-bill-btn">
+                        <i class="fas fa-cut"></i> Split Bill
+                    </button>
+                    <button class="btn btn-danger" id="undo-settlement-btn" style="display: none;">
+                        <i class="fas fa-undo"></i> Undo Settlement
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Operation successful</span>
+    </div>
+
+    <!-- Audio for Kitchen Alarm -->
+    <audio id="kitchen-alarm" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-kitchen-timer-1004.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Restaurant Management System - Single Page Application
+        // All data is stored in localStorage
+        
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize data if not exists
+            initData();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Render initial views
+            renderTables();
+            renderMenuCategories();
+            renderMenuItems('all');
+            renderAdminTables();
+            renderSalesHistory();
+            renderStockItems();
+            updateDashboardStats();
+            
+            // Start kitchen alarm if there are pending orders
+            checkKitchenAlarm();
+            
+            // Load yesterday's data (simulated)
+            loadYesterdayData();
+        });
+        
+        // Data initialization
+        function initData() {
+            // Check if data exists in localStorage
+            if (!localStorage.getItem('matinaRestaurantData')) {
+                // Initialize with sample data
+                const initialData = {
+                    // Tables data (50 tables)
+                    tables: Array.from({length: 50}, (_, i) => ({
+                        id: i + 1,
+                        number: i + 1,
+                        status: 'available', // available, occupied, reserved
+                        orderId: null,
+                        reservation: null,
+                        bill: null
+                    })),
+                    
+                    // Menu items with prices in NPR
+                    menuItems: [
+                        {id: 1, name: 'Chicken Momo', price: 250, category: 'Appetizer', ingredients: [{id: 1, name: 'Chicken', quantity: 100}, {id: 2, name: 'Flour', quantity: 50}]},
+                        {id: 2, name: 'Veg Momo', price: 180, category: 'Appetizer', ingredients: [{id: 3, name: 'Vegetables', quantity: 150}, {id: 2, name: 'Flour', quantity: 50}]},
+                        {id: 3, name: 'Chicken Chowmein', price: 280, category: 'Main Course', ingredients: [{id: 1, name: 'Chicken', quantity: 150}, {id: 4, name: 'Noodles', quantity: 100}]},
+                        {id: 4, name: 'Veg Chowmein', price: 200, category: 'Main Course', ingredients: [{id: 3, name: 'Vegetables', quantity: 200}, {id: 4, name: 'Noodles', quantity: 100}]},
+                        {id: 5, name: 'Chicken Curry', price: 320, category: 'Main Course', ingredients: [{id: 1, name: 'Chicken', quantity: 200}, {id: 5, name: 'Spices', quantity: 30}]},
+                        {id: 6, name: 'Mutton Curry', price: 450, category: 'Main Course', ingredients: [{id: 6, name: 'Mutton', quantity: 250}, {id: 5, name: 'Spices', quantity: 30}]},
+                        {id: 7, name: 'Coca Cola', price: 80, category: 'Beverage', ingredients: [{id: 7, name: 'Soda', quantity: 200}]},
+                        {id: 8, name: 'Mineral Water', price: 50, category: 'Beverage', ingredients: [{id: 8, name: 'Water', quantity: 500}]},
+                        {id: 9, name: 'Ice Cream', price: 120, category: 'Dessert', ingredients: [{id: 9, name: 'Milk', quantity: 100}, {id: 10, name: 'Sugar', quantity: 30}]},
+                        {id: 10, name: 'Chocolate Cake', price: 180, category: 'Dessert', ingredients: [{id: 11, name: 'Flour', quantity: 80}, {id: 10, name: 'Sugar', quantity: 50}, {id: 12, name: 'Chocolate', quantity: 40}]}
+                    ],
+                    
+                    // Orders data
+                    orders: [],
+                    
+                    // Kitchen orders
+                    kitchenOrders: [],
+                    
+                    // Sales history
+                    salesHistory: [],
+                    
+                    // Due accounts
+                    dueAccounts: [
+                        {id: 1, name: 'John Doe', totalDue: 5000, paid: 2000, balance: 3000, history: []},
+                        {id: 2, name: 'Jane Smith', totalDue: 10000, paid: 5000, balance: 5000, history: []}
+                    ],
+                    
+                    // Stock items
+                    stockItems: [
+                        {id: 1, name: 'Chicken', currentStock: 5000, unit: 'gm', alertLevel: 1000},
+                        {id: 2, name: 'Flour', currentStock: 10000, unit: 'gm', alertLevel: 2000},
+                        {id: 3, name: 'Vegetables', currentStock: 8000, unit: 'gm', alertLevel: 1500},
+                        {id: 4, name: 'Noodles', currentStock: 5000, unit: 'gm', alertLevel: 1000},
+                        {id: 5, name: 'Spices', currentStock: 2000, unit: 'gm', alertLevel: 500},
+                        {id: 6, name: 'Mutton', currentStock: 3000, unit: 'gm', alertLevel: 1000},
+                        {id: 7, name: 'Soda', currentStock: 10000, unit: 'ml', alertLevel: 2000},
+                        {id: 8, name: 'Water', currentStock: 20000, unit: 'ml', alertLevel: 5000},
+                        {id: 9, name: 'Milk', currentStock: 5000, unit: 'ml', alertLevel: 1000},
+                        {id: 10, name: 'Sugar', currentStock: 3000, unit: 'gm', alertLevel: 500},
+                        {id: 11, name: 'Flour', currentStock: 5000, unit: 'gm', alertLevel: 1000},
+                        {id: 12, name: 'Chocolate', currentStock: 2000, unit: 'gm', alertLevel: 500}
+                    ],
+                    
+                    // Expenses
+                    expenses: [],
+                    
+                    // Settings
+                    settings: {
+                        openingBalance: 50000,
+                        closingBalance: 0,
+                        alarmMuted: false
+                    },
+                    
+                    // Current order in progress
+                    currentOrder: {
+                        tableId: null,
+                        items: []
+                    },
+                    
+                    // Last settlement for undo
+                    lastSettlement: null
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('matinaRestaurantData', JSON.stringify(initialData));
+            }
+        }
+        
+        // Get data from localStorage
+        function getData() {
+            return JSON.parse(localStorage.getItem('matinaRestaurantData'));
+        }
+        
+        // Save data to localStorage
+        function saveData(data) {
+            localStorage.setItem('matinaRestaurantData', JSON.stringify(data));
+        }
+        
+        // Event Listeners setup
+        function setupEventListeners() {
+            // Mode selector buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const mode = this.getAttribute('data-mode');
+                    switchMode(mode);
+                    
+                    // Update active button
+                    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // New Order button
+            document.getElementById('new-order-btn').addEventListener('click', function() {
+                // Reset current order
+                const data = getData();
+                data.currentOrder = {tableId: null, items: []};
+                saveData(data);
+                
+                // Show tables for selection
+                showNotification('Select a table for new order', 'info');
+                renderTables();
+            });
+            
+            // Close order modal
+            document.getElementById('close-order-modal').addEventListener('click', function() {
+                document.getElementById('order-modal').classList.remove('active');
+            });
+            
+            // Close billing modal
+            document.getElementById('close-billing-modal').addEventListener('click', function() {
+                document.getElementById('billing-modal').classList.remove('active');
+            });
+            
+            // Send to kitchen button
+            document.getElementById('send-to-kitchen-btn').addEventListener('click', sendToKitchen);
+            
+            // Save order button
+            document.getElementById('save-order-btn').addEventListener('click', saveOrder);
+            
+            // Modify order button
+            document.getElementById('modify-order-btn').addEventListener('click', function() {
+                showNotification('You can now modify items in the order', 'info');
+            });
+            
+            // Check all kitchen orders
+            document.getElementById('check-all-btn').addEventListener('click', checkAllKitchenOrders);
+            
+            // Mute alarm button
+            document.getElementById('mute-alarm-btn').addEventListener('click', toggleMuteAlarm);
+            document.getElementById('kitchen-mute-toggle').addEventListener('click', toggleMuteAlarm);
+            
+            // Settle bill button
+            document.getElementById('settle-bill-btn').addEventListener('click', settleBill);
+            
+            // Split bill button
+            document.getElementById('split-bill-btn').addEventListener('click', splitBill);
+            
+            // Undo settlement button
+            document.getElementById('undo-settlement-btn').addEventListener('click', undoSettlement);
+            
+            // Payment method selection
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', function() {
+                    // Remove active class from all
+                    document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+                    // Add active to clicked
+                    this.classList.add('active');
+                });
+            });
+            
+            // Payment amount inputs
+            document.querySelectorAll('.payment-input').forEach(input => {
+                input.addEventListener('input', updatePaymentSummary);
+            });
+            
+            // Add expense button
+            document.getElementById('add-expense-btn').addEventListener('click', addExpense);
+            
+            // Create due account button
+            document.getElementById('create-due-btn').addEventListener('click', createDueAccount);
+            
+            // View history button
+            document.getElementById('view-history-btn').addEventListener('click', viewHistory);
+        }
+        
+        // Switch between modes
+        function switchMode(mode) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(`${mode}-section`).classList.add('active');
+            
+            // Update content based on mode
+            if (mode === 'waiter') {
+                renderTables();
+                renderMenuItems('all');
+            } else if (mode === 'kitchen') {
+                renderKitchenOrders();
+            } else if (mode === 'admin') {
+                renderAdminTables();
+                updateDashboardStats();
+                renderSalesHistory();
+                renderStockItems();
+                updateDueAccountSelect();
+            }
+        }
+        
+        // Render tables
+        function renderTables() {
+            const data = getData();
+            const tablesContainer = document.getElementById('tables-container');
+            
+            tablesContainer.innerHTML = '';
+            
+            data.tables.forEach(table => {
+                const tableCard = document.createElement('div');
+                tableCard.className = `table-card ${table.status}`;
+                tableCard.innerHTML = `
+                    <div class="table-number">${table.number}</div>
+                    <div class="table-status ${table.status}">${table.status.toUpperCase()}</div>
+                    ${table.orderId ? `<div style="margin-top: 5px; font-size: 12px; color: var(--secondary);">Order #${table.orderId}</div>` : ''}
+                `;
+                
+                // Add click event
+                tableCard.addEventListener('click', function() {
+                    if (table.status === 'available') {
+                        // Start new order for this table
+                        startNewOrder(table.id);
+                    } else if (table.status === 'occupied') {
+                        // Show existing order
+                        showOrderForTable(table.id);
+                    }
+                });
+                
+                tablesContainer.appendChild(tableCard);
+            });
+        }
+        
+        // Render admin tables view
+        function renderAdminTables() {
+            const data = getData();
+            const tablesContainer = document.getElementById('admin-tables-container');
+            
+            tablesContainer.innerHTML = '';
+            
+            data.tables.forEach(table => {
+                const tableCard = document.createElement('div');
+                tableCard.className = `table-card ${table.status}`;
+                
+                let orderInfo = '';
+                let billingBtn = '';
+                
+                if (table.status === 'occupied' && table.orderId) {
+                    const order = data.orders.find(o => o.id === table.orderId);
+                    if (order) {
+                        const total = order.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                        orderInfo = `<div style="margin-top: 5px; font-size: 12px;">Total: NPR ${total}</div>`;
+                        billingBtn = `<button class="btn btn-sm btn-success" style="margin-top: 8px; width: 100%;" onclick="showBillingModal(${table.id})">Settle Bill</button>`;
+                    }
+                }
+                
+                tableCard.innerHTML = `
+                    <div class="table-number">${table.number}</div>
+                    <div class="table-status ${table.status}">${table.status.toUpperCase()}</div>
+                    ${orderInfo}
+                    ${billingBtn}
+                `;
+                
+                tablesContainer.appendChild(tableCard);
+            });
+        }
+        
+        // Render menu categories
+        function renderMenuCategories() {
+            const data = getData();
+            const categoriesContainer = document.getElementById('menu-categories');
+            
+            // Get unique categories
+            const categories = ['all', ...new Set(data.menuItems.map(item => item.category))];
+            
+            categoriesContainer.innerHTML = '';
+            
+            categories.forEach(category => {
+                const btn = document.createElement('button');
+                btn.className = `category-btn ${category === 'all' ? 'active' : ''}`;
+                btn.textContent = category === 'all' ? 'All' : category;
+                btn.addEventListener('click', function() {
+                    // Update active button
+                    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Render items for this category
+                    renderMenuItems(category);
+                });
+                
+                categoriesContainer.appendChild(btn);
+            });
+        }
+        
+        // Render menu items
+        function renderMenuItems(category) {
+            const data = getData();
+            const menuContainer = document.getElementById('menu-items');
+            
+            // Filter items by category
+            let items = data.menuItems;
+            if (category !== 'all') {
+                items = items.filter(item => item.category === category);
+            }
+            
+            menuContainer.innerHTML = '';
+            
+            items.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <div class="menu-item-name">${item.name}</div>
+                    <div class="menu-item-price">${item.price}</div>
+                    <div style="font-size: 12px; color: var(--gray); margin-top: 5px;">${item.category}</div>
+                `;
+                
+                // Add click event to add to order
+                menuItem.addEventListener('click', function() {
+                    addItemToOrder(item.id);
+                });
+                
+                menuContainer.appendChild(menuItem);
+            });
+        }
+        
+        // Start new order for a table
+        function startNewOrder(tableId) {
+            const data = getData();
+            
+            // Update table status
+            const tableIndex = data.tables.findIndex(t => t.id === tableId);
+            data.tables[tableIndex].status = 'occupied';
+            
+            // Create new order ID
+            const newOrderId = data.orders.length > 0 ? Math.max(...data.orders.map(o => o.id)) + 1 : 1;
+            
+            // Create order
+            const newOrder = {
+                id: newOrderId,
+                tableId: tableId,
+                items: [],
+                status: 'pending',
+                timestamp: new Date().toISOString()
+            };
+            
+            data.orders.push(newOrder);
+            data.tables[tableIndex].orderId = newOrderId;
+            
+            // Set as current order
+            data.currentOrder = {
+                tableId: tableId,
+                items: []
+            };
+            
+            saveData(data);
+            
+            // Update table display
+            renderTables();
+            
+            // Show order modal
+            showOrderModal(tableId);
+            
+            showNotification(`Order started for Table ${tableId}`, 'success');
+        }
+        
+        // Show order for a table
+        function showOrderForTable(tableId) {
+            const data = getData();
+            const table = data.tables.find(t => t.id === tableId);
+            
+            if (table && table.orderId) {
+                const order = data.orders.find(o => o.id === table.orderId);
+                if (order) {
+                    // Set as current order
+                    data.currentOrder = {
+                        tableId: tableId,
+                        items: [...order.items]
+                    };
+                    saveData(data);
+                    
+                    // Show order modal
+                    showOrderModal(tableId);
+                }
+            }
+        }
+        
+        // Show order modal
+        function showOrderModal(tableId) {
+            const data = getData();
+            
+            // Update modal table number
+            document.getElementById('modal-table-number').textContent = tableId;
+            
+            // Render order items
+            renderOrderItems();
+            
+            // Show modal
+            document.getElementById('order-modal').classList.add('active');
+        }
+        
+        // Render order items in modal
+        function renderOrderItems() {
+            const data = getData();
+            const orderItemsList = document.getElementById('order-items-list');
+            const orderTotalAmount = document.getElementById('order-total-amount');
+            
+            orderItemsList.innerHTML = '';
+            
+            if (data.currentOrder.items.length === 0) {
+                orderItemsList.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gray);">No items in order. Add items from the menu.</div>';
+                orderTotalAmount.textContent = 'NPR 0';
+                return;
+            }
+            
+            let total = 0;
+            
+            data.currentOrder.items.forEach((item, index) => {
+                const menuItem = data.menuItems.find(m => m.id === item.id);
+                if (menuItem) {
+                    const itemTotal = menuItem.price * item.quantity;
+                    total += itemTotal;
+                    
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'order-item';
+                    orderItem.innerHTML = `
+                        <div class="order-item-info">
+                            <div class="order-item-name">${menuItem.name}</div>
+                            <div class="order-item-mod">${item.modification || ''}</div>
+                        </div>
+                        <div class="order-item-qty">
+                            <button class="qty-btn" onclick="changeOrderItemQuantity(${index}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn" onclick="changeOrderItemQuantity(${index}, 1)">+</button>
+                            <button class="qty-btn" style="background: var(--danger); color: white; margin-left: 10px;" onclick="removeOrderItem(${index})">×</button>
+                        </div>
+                        <div style="font-weight: 600;">NPR ${itemTotal}</div>
+                    `;
+                    
+                    orderItemsList.appendChild(orderItem);
+                }
+            });
+            
+            orderTotalAmount.textContent = `NPR ${total}`;
+        }
+        
+        // Add item to order
+        function addItemToOrder(itemId) {
+            const data = getData();
+            
+            // Check if item already in order
+            const existingIndex = data.currentOrder.items.findIndex(item => item.id === itemId);
+            
+            if (existingIndex >= 0) {
+                // Increase quantity
+                data.currentOrder.items[existingIndex].quantity += 1;
+            } else {
+                // Add new item
+                data.currentOrder.items.push({
+                    id: itemId,
+                    quantity: 1,
+                    modification: ''
+                });
+            }
+            
+            saveData(data);
+            renderOrderItems();
+            
+            // Show notification
+            const menuItem = data.menuItems.find(m => m.id === itemId);
+            if (menuItem) {
+                showNotification(`${menuItem.name} added to order`, 'success');
+            }
+        }
+        
+        // Change order item quantity
+        function changeOrderItemQuantity(index, change) {
+            const data = getData();
+            
+            if (data.currentOrder.items[index]) {
+                const newQuantity = data.currentOrder.items[index].quantity + change;
+                
+                if (newQuantity < 1) {
+                    // Remove item if quantity is 0
+                    data.currentOrder.items.splice(index, 1);
+                } else {
+                    data.currentOrder.items[index].quantity = newQuantity;
+                }
+                
+                saveData(data);
+                renderOrderItems();
+            }
+        }
+        
+        // Remove order item
+        function removeOrderItem(index) {
+            const data = getData();
+            
+            if (data.currentOrder.items[index]) {
+                data.currentOrder.items.splice(index, 1);
+                saveData(data);
+                renderOrderItems();
+            }
+        }
+        
+        // Send order to kitchen
+        function sendToKitchen() {
+            const data = getData();
+            
+            if (data.currentOrder.items.length === 0) {
+                showNotification('Cannot send empty order to kitchen', 'error');
+                return;
+            }
+            
+            if (!data.currentOrder.tableId) {
+                showNotification('No table selected for order', 'error');
+                return;
+            }
+            
+            // Find table
+            const tableIndex = data.tables.findIndex(t => t.id === data.currentOrder.tableId);
+            if (tableIndex === -1) {
+                showNotification('Table not found', 'error');
+                return;
+            }
+            
+            // Find or create order
+            let order;
+            if (data.tables[tableIndex].orderId) {
+                // Update existing order
+                const orderIndex = data.orders.findIndex(o => o.id === data.tables[tableIndex].orderId);
+                if (orderIndex !== -1) {
+                    data.orders[orderIndex].items = [...data.currentOrder.items];
+                    data.orders[orderIndex].timestamp = new Date().toISOString();
+                    order = data.orders[orderIndex];
+                }
+            } else {
+                // Create new order
+                const newOrderId = data.orders.length > 0 ? Math.max(...data.orders.map(o => o.id)) + 1 : 1;
+                order = {
+                    id: newOrderId,
+                    tableId: data.currentOrder.tableId,
+                    items: [...data.currentOrder.items],
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                };
+                data.orders.push(order);
+                data.tables[tableIndex].orderId = newOrderId;
+            }
+            
+            // Add to kitchen orders
+            const kitchenOrder = {
+                id: Date.now(), // Unique ID
+                orderId: order.id,
+                tableId: order.tableId,
+                items: [...order.items],
+                timestamp: new Date().toISOString(),
+                checked: false
+            };
+            
+            data.kitchenOrders.push(kitchenOrder);
+            
+            // Update stock
+            updateStockForOrder(order.items);
+            
+            saveData(data);
+            
+            // Close modal
+            document.getElementById('order-modal').classList.remove('active');
+            
+            // Render updated tables
+            renderTables();
+            
+            // Start kitchen alarm if not muted
+            if (!data.settings.alarmMuted) {
+                const alarm = document.getElementById('kitchen-alarm');
+                alarm.play();
+            }
+            
+            showNotification(`Order #${order.id} sent to kitchen`, 'success');
+            
+            // Switch to kitchen mode if not already
+            const kitchenModeBtn = document.querySelector('.mode-btn[data-mode="kitchen"]');
+            if (!kitchenModeBtn.classList.contains('active')) {
+                kitchenModeBtn.click();
+            }
+        }
+        
+        // Update stock for order
+        function updateStockForOrder(orderItems) {
+            const data = getData();
+            
+            orderItems.forEach(orderItem => {
+                const menuItem = data.menuItems.find(m => m.id === orderItem.id);
+                if (menuItem && menuItem.ingredients) {
+                    menuItem.ingredients.forEach(ingredient => {
+                        const stockItem = data.stockItems.find(s => s.name === ingredient.name);
+                        if (stockItem) {
+                            // Reduce stock based on quantity ordered
+                            const reduction = ingredient.quantity * orderItem.quantity;
+                            stockItem.currentStock = Math.max(0, stockItem.currentStock - reduction);
+                        }
+                    });
+                }
+            });
+            
+            saveData(data);
+        }
+        
+        // Save order without sending to kitchen
+        function saveOrder() {
+            const data = getData();
+            
+            if (data.currentOrder.items.length === 0) {
+                showNotification('Cannot save empty order', 'error');
+                return;
+            }
+            
+            if (!data.currentOrder.tableId) {
+                showNotification('No table selected for order', 'error');
+                return;
+            }
+            
+            // Find table
+            const tableIndex = data.tables.findIndex(t => t.id === data.currentOrder.tableId);
+            if (tableIndex === -1) {
+                showNotification('Table not found', 'error');
+                return;
+            }
+            
+            // Find or create order
+            if (data.tables[tableIndex].orderId) {
+                // Update existing order
+                const orderIndex = data.orders.findIndex(o => o.id === data.tables[tableIndex].orderId);
+                if (orderIndex !== -1) {
+                    data.orders[orderIndex].items = [...data.currentOrder.items];
+                    data.orders[orderIndex].timestamp = new Date().toISOString();
+                }
+            } else {
+                // Create new order
+                const newOrderId = data.orders.length > 0 ? Math.max(...data.orders.map(o => o.id)) + 1 : 1;
+                const order = {
+                    id: newOrderId,
+                    tableId: data.currentOrder.tableId,
+                    items: [...data.currentOrder.items],
+                    status: 'pending',
+                    timestamp: new Date().toISOString()
+                };
+                data.orders.push(order);
+                data.tables[tableIndex].orderId = newOrderId;
+            }
+            
+            saveData(data);
+            
+            // Close modal
+            document.getElementById('order-modal').classList.remove('active');
+            
+            // Render updated tables
+            renderTables();
+            
+            showNotification('Order saved successfully', 'success');
+        }
+        
+        // Render kitchen orders
+        function renderKitchenOrders() {
+            const data = getData();
+            const kitchenOrdersContainer = document.getElementById('kitchen-orders');
+            
+            kitchenOrdersContainer.innerHTML = '';
+            
+            // Filter unchecked orders
+            const pendingOrders = data.kitchenOrders.filter(order => !order.checked);
+            
+            if (pendingOrders.length === 0) {
+                kitchenOrdersContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--gray); font-size: 18px;">No pending orders in kitchen</div>';
+                
+                // Stop alarm if playing
+                const alarm = document.getElementById('kitchen-alarm');
+                alarm.pause();
+                alarm.currentTime = 0;
+                
+                return;
+            }
+            
+            pendingOrders.forEach(order => {
+                const orderElement = document.createElement('div');
+                orderElement.className = 'kitchen-order';
+                orderElement.id = `kitchen-order-${order.id}`;
+                
+                // Calculate total items
+                const totalItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
+                
+                // Format time
+                const orderTime = new Date(order.timestamp);
+                const timeString = orderTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                // Create items list
+                let itemsHtml = '';
+                order.items.forEach(item => {
+                    const menuItem = data.menuItems.find(m => m.id === item.id);
+                    if (menuItem) {
+                        itemsHtml += `
+                            <div style="margin-bottom: 5px; padding: 5px 0; border-bottom: 1px dashed #eee;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span>${menuItem.name} x${item.quantity}</span>
+                                    <span>NPR ${menuItem.price * item.quantity}</span>
+                                </div>
+                                ${item.modification ? `<div style="font-size: 12px; color: var(--gray); font-style: italic;">${item.modification}</div>` : ''}
+                            </div>
+                        `;
+                    }
+                });
+                
+                orderElement.innerHTML = `
+                    <div class="kitchen-order-header">
+                        <div>
+                            <div class="kitchen-order-table">Table ${order.tableId}</div>
+                            <div class="kitchen-order-time">${timeString} | ${totalItems} items</div>
+                        </div>
+                        <button class="btn btn-success btn-sm" onclick="checkKitchenOrder(${order.id})">
+                            <i class="fas fa-check"></i> Check
+                        </button>
+                    </div>
+                    <div>${itemsHtml}</div>
+                `;
+                
+                kitchenOrdersContainer.appendChild(orderElement);
+            });
+            
+            // Start alarm if not muted
+            if (!data.settings.alarmMuted) {
+                const alarm = document.getElementById('kitchen-alarm');
+                alarm.play();
+            }
+        }
+        
+        // Check kitchen order
+        function checkKitchenOrder(orderId) {
+            const data = getData();
+            
+            const orderIndex = data.kitchenOrders.findIndex(o => o.id === orderId);
+            if (orderIndex !== -1) {
+                data.kitchenOrders[orderIndex].checked = true;
+                saveData(data);
+                
+                // Remove from display
+                const orderElement = document.getElementById(`kitchen-order-${orderId}`);
+                if (orderElement) {
+                    orderElement.remove();
+                }
+                
+                // Check if all orders are checked
+                checkKitchenAlarm();
+                
+                showNotification('Order marked as completed', 'success');
+            }
+        }
+        
+        // Check all kitchen orders
+        function checkAllKitchenOrders() {
+            const data = getData();
+            
+            data.kitchenOrders.forEach(order => {
+                order.checked = true;
+            });
+            
+            saveData(data);
+            
+            // Re-render kitchen orders
+            renderKitchenOrders();
+            
+            showNotification('All orders marked as completed', 'success');
+        }
+        
+        // Check kitchen alarm status
+        function checkKitchenAlarm() {
+            const data = getData();
+            const pendingOrders = data.kitchenOrders.filter(order => !order.checked);
+            
+            if (pendingOrders.length === 0) {
+                // Stop alarm
+                const alarm = document.getElementById('kitchen-alarm');
+                alarm.pause();
+                alarm.currentTime = 0;
+            }
+        }
+        
+        // Toggle mute alarm
+        function toggleMuteAlarm() {
+            const data = getData();
+            data.settings.alarmMuted = !data.settings.alarmMuted;
+            saveData(data);
+            
+            const muteBtn = document.getElementById('mute-alarm-btn');
+            const kitchenMuteBtn = document.getElementById('kitchen-mute-toggle');
+            
+            if (data.settings.alarmMuted) {
+                // Mute alarm
+                const alarm = document.getElementById('kitchen-alarm');
+                alarm.pause();
+                alarm.currentTime = 0;
+                
+                muteBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Unmute Alarm';
+                kitchenMuteBtn.innerHTML = '<i class="fas fa-volume-up"></i> Unmute All Alarms';
+                
+                showNotification('Kitchen alarm muted', 'warning');
+            } else {
+                muteBtn.innerHTML = '<i class="fas fa-volume-up"></i> Mute Alarm';
+                kitchenMuteBtn.innerHTML = '<i class="fas fa-volume-mute"></i> Mute All Alarms';
+                
+                showNotification('Kitchen alarm unmuted', 'info');
+            }
+        }
+        
+        // Show billing modal
+        function showBillingModal(tableId) {
+            const data = getData();
+            const table = data.tables.find(t => t.id === tableId);
+            
+            if (!table || !table.orderId) {
+                showNotification('No order found for this table', 'error');
+                return;
+            }
+            
+            const order = data.orders.find(o => o.id === table.orderId);
+            if (!order) {
+                showNotification('Order not found', 'error');
+                return;
+            }
+            
+            // Update modal table number
+            document.getElementById('billing-table-number').textContent = tableId;
+            
+            // Render billing items
+            renderBillingItems(order);
+            
+            // Update due account select
+            updateDueAccountSelect();
+            
+            // Reset payment inputs
+            document.getElementById('cash-amount').value = '';
+            document.getElementById('card-amount').value = '';
+            document.getElementById('fonepay-amount').value = '';
+            document.getElementById('due-amount').value = '';
+            
+            // Update payment summary
+            updatePaymentSummary();
+            
+            // Show modal
+            document.getElementById('billing-modal').classList.add('active');
+        }
+        
+        // Render billing items
+        function renderBillingItems(order) {
+            const data = getData();
+            const billingItemsList = document.getElementById('billing-items-list');
+            const billingTotalAmount = document.getElementById('billing-total-amount');
+            
+            billingItemsList.innerHTML = '';
+            
+            if (order.items.length === 0) {
+                billingItemsList.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--gray);">No items in order.</div>';
+                billingTotalAmount.textContent = 'NPR 0';
+                return;
+            }
+            
+            let total = 0;
+            
+            order.items.forEach(item => {
+                const menuItem = data.menuItems.find(m => m.id === item.id);
+                if (menuItem) {
+                    const itemTotal = menuItem.price * item.quantity;
+                    total += itemTotal;
+                    
+                    const orderItem = document.createElement('div');
+                    orderItem.className = 'order-item';
+                    orderItem.innerHTML = `
+                        <div class="order-item-info">
+                            <div class="order-item-name">${menuItem.name}</div>
+                            <div class="order-item-mod">${item.modification || ''}</div>
+                        </div>
+                        <div class="order-item-qty">
+                            <span>${item.quantity}</span>
+                        </div>
+                        <div style="font-weight: 600;">NPR ${itemTotal}</div>
+                    `;
+                    
+                    billingItemsList.appendChild(orderItem);
+                }
+            });
+            
+            billingTotalAmount.textContent = `NPR ${total}`;
+        }
+        
+        // Update payment summary
+        function updatePaymentSummary() {
+            const totalElement = document.getElementById('billing-total-amount');
+            const totalText = totalElement.textContent;
+            const total = parseFloat(totalText.replace('NPR ', '')) || 0;
+            
+            // Get payment amounts
+            const cashAmount = parseFloat(document.getElementById('cash-amount').value) || 0;
+            const cardAmount = parseFloat(document.getElementById('card-amount').value) || 0;
+            const fonepayAmount = parseFloat(document.getElementById('fonepay-amount').value) || 0;
+            const dueAmount = parseFloat(document.getElementById('due-amount').value) || 0;
+            
+            const paidTotal = cashAmount + cardAmount + fonepayAmount + dueAmount;
+            const remaining = total - paidTotal;
+            
+            document.getElementById('paid-total').textContent = `NPR ${paidTotal}`;
+            document.getElementById('remaining-amount').textContent = `NPR ${remaining}`;
+            
+            // Show or hide undo button based on if bill is fully paid
+            const undoBtn = document.getElementById('undo-settlement-btn');
+            if (remaining <= 0 && total > 0) {
+                undoBtn.style.display = 'inline-block';
+            } else {
+                undoBtn.style.display = 'none';
+            }
+        }
+        
+        // Update due account select
+        function updateDueAccountSelect() {
+            const data = getData();
+            const dueAccountSelect = document.getElementById('due-account-select');
+            
+            // Clear existing options except the first one
+            while (dueAccountSelect.options.length > 1) {
+                dueAccountSelect.remove(1);
+            }
+            
+            // Add due accounts
+            data.dueAccounts.forEach(account => {
+                if (account.balance > 0) {
+                    const option = document.createElement('option');
+                    option.value = account.id;
+                    option.textContent = `${account.name} (Balance: NPR ${account.balance})`;
+                    dueAccountSelect.appendChild(option);
+                }
+            });
+        }
+        
+        // Settle bill
+        function settleBill() {
+            const tableId = parseInt(document.getElementById('billing-table-number').textContent);
+            const totalElement = document.getElementById('billing-total-amount');
+            const totalText = totalElement.textContent;
+            const total = parseFloat(totalText.replace('NPR ', '')) || 0;
+            
+            // Get payment amounts
+            const cashAmount = parseFloat(document.getElementById('cash-amount').value) || 0;
+            const cardAmount = parseFloat(document.getElementById('card-amount').value) || 0;
+            const fonepayAmount = parseFloat(document.getElementById('fonepay-amount').value) || 0;
+            const dueAmount = parseFloat(document.getElementById('due-amount').value) || 0;
+            const dueAccountId = parseInt(document.getElementById('due-account-select').value) || null;
+            
+            const paidTotal = cashAmount + cardAmount + fonepayAmount + dueAmount;
+            const remaining = total - paidTotal;
+            
+            if (remaining > 0) {
+                showNotification(`Bill not fully paid. Remaining: NPR ${remaining}`, 'error');
+                return;
+            }
+            
+            const data = getData();
+            
+            // Find table and order
+            const tableIndex = data.tables.findIndex(t => t.id === tableId);
+            if (tableIndex === -1) {
+                showNotification('Table not found', 'error');
+                return;
+            }
+            
+            const orderId = data.tables[tableIndex].orderId;
+            const order = data.orders.find(o => o.id === orderId);
+            
+            if (!order) {
+                showNotification('Order not found', 'error');
+                return;
+            }
+            
+            // Save last settlement for undo
+            data.lastSettlement = {
+                tableId: tableId,
+                tableStatus: data.tables[tableIndex].status,
+                orderId: orderId,
+                orderStatus: order.status,
+                salesRecord: null
+            };
+            
+            // Create sales record
+            const salesRecord = {
+                id: data.salesHistory.length > 0 ? Math.max(...data.salesHistory.map(s => s.id)) + 1 : 1,
+                tableId: tableId,
+                orderId: orderId,
+                totalAmount: total,
+                paymentMethods: {
+                    cash: cashAmount,
+                    card: cardAmount,
+                    fonepay: fonepayAmount,
+                    due: dueAmount
+                },
+                dueAccountId: dueAccountId,
+                timestamp: new Date().toISOString(),
+                settled: true
+            };
+            
+            data.salesHistory.push(salesRecord);
+            data.lastSettlement.salesRecord = salesRecord;
+            
+            // Update due account if applicable
+            if (dueAccountId && dueAmount > 0) {
+                const accountIndex = data.dueAccounts.findIndex(a => a.id === dueAccountId);
+                if (accountIndex !== -1) {
+                    data.dueAccounts[accountIndex].paid += dueAmount;
+                    data.dueAccounts[accountIndex].balance = data.dueAccounts[accountIndex].totalDue - data.dueAccounts[accountIndex].paid;
+                    
+                    // Add to history
+                    data.dueAccounts[accountIndex].history.push({
+                        date: new Date().toISOString(),
+                        paid: dueAmount,
+                        remainingBalance: data.dueAccounts[accountIndex].balance
+                    });
+                }
+            }
+            
+            // Update table status
+            data.tables[tableIndex].status = 'available';
+            data.tables[tableIndex].orderId = null;
+            data.tables[tableIndex].bill = salesRecord;
+            
+            // Update order status
+            order.status = 'completed';
+            
+            saveData(data);
+            
+            // Close modal
+            document.getElementById('billing-modal').classList.remove('active');
+            
+            // Update views
+            renderAdminTables();
+            renderTables();
+            updateDashboardStats();
+            renderSalesHistory();
+            
+            showNotification(`Bill settled for Table ${tableId}. Total: NPR ${total}`, 'success');
+        }
+        
+        // Split bill
+        function splitBill() {
+            showNotification('Split bill feature - Enter amounts for each payment method', 'info');
+            
+            // For demo, auto-split equally among 4 methods
+            const totalElement = document.getElementById('billing-total-amount');
+            const totalText = totalElement.textContent;
+            const total = parseFloat(totalText.replace('NPR ', '')) || 0;
+            
+            const splitAmount = total / 4;
+            
+            document.getElementById('cash-amount').value = Math.floor(splitAmount);
+            document.getElementById('card-amount').value = Math.floor(splitAmount);
+            document.getElementById('fonepay-amount').value = Math.floor(splitAmount);
+            document.getElementById('due-amount').value = total - (Math.floor(splitAmount) * 3);
+            
+            updatePaymentSummary();
+        }
+        
+        // Undo settlement
+        function undoSettlement() {
+            const data = getData();
+            
+            if (!data.lastSettlement) {
+                showNotification('No settlement to undo', 'error');
+                return;
+            }
+            
+            const { tableId, tableStatus, orderId, orderStatus, salesRecord } = data.lastSettlement;
+            
+            // Find table
+            const tableIndex = data.tables.findIndex(t => t.id === tableId);
+            if (tableIndex !== -1) {
+                data.tables[tableIndex].status = tableStatus;
+                data.tables[tableIndex].orderId = orderId;
+                data.tables[tableIndex].bill = null;
+            }
+            
+            // Find order
+            const orderIndex = data.orders.findIndex(o => o.id === orderId);
+            if (orderIndex !== -1) {
+                data.orders[orderIndex].status = orderStatus;
+            }
+            
+            // Remove sales record
+            const salesIndex = data.salesHistory.findIndex(s => s.id === salesRecord.id);
+            if (salesIndex !== -1) {
+                data.salesHistory.splice(salesIndex, 1);
+            }
+            
+            // Update due account if applicable
+            if (salesRecord.dueAccountId && salesRecord.paymentMethods.due > 0) {
+                const accountIndex = data.dueAccounts.findIndex(a => a.id === salesRecord.dueAccountId);
+                if (accountIndex !== -1) {
+                    data.dueAccounts[accountIndex].paid -= salesRecord.paymentMethods.due;
+                    data.dueAccounts[accountIndex].balance = data.dueAccounts[accountIndex].totalDue - data.dueAccounts[accountIndex].paid;
+                    
+                    // Remove last history entry
+                    if (data.dueAccounts[accountIndex].history.length > 0) {
+                        data.dueAccounts[accountIndex].history.pop();
+                    }
+                }
+            }
+            
+            // Clear last settlement
+            data.lastSettlement = null;
+            
+            saveData(data);
+            
+            // Close modal
+            document.getElementById('billing-modal').classList.remove('active');
+            
+            // Update views
+            renderAdminTables();
+            renderTables();
+            updateDashboardStats();
+            renderSalesHistory();
+            
+            showNotification('Last settlement undone', 'success');
+        }
+        
+        // Update dashboard stats
+        function updateDashboardStats() {
+            const data = getData();
+            
+            // Calculate today's sales
+            const today = new Date().toDateString();
+            const todaySales = data.salesHistory
+                .filter(sale => new Date(sale.timestamp).toDateString() === today)
+                .reduce((sum, sale) => sum + sale.totalAmount, 0);
+            
+            // Calculate monthly sales (current month)
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlySales = data.salesHistory
+                .filter(sale => {
+                    const saleDate = new Date(sale.timestamp);
+                    return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
+                })
+                .reduce((sum, sale) => sum + sale.totalAmount, 0);
+            
+            // Calculate yearly sales (current year)
+            const yearlySales = data.salesHistory
+                .filter(sale => new Date(sale.timestamp).getFullYear() === currentYear)
+                .reduce((sum, sale) => sum + sale.totalAmount, 0);
+            
+            // Count open tables
+            const openTables = data.tables.filter(table => table.status === 'occupied').length;
+            
+            // Update DOM
+            document.getElementById('today-sales').textContent = `NPR ${todaySales}`;
+            document.getElementById('monthly-sales').textContent = `NPR ${monthlySales}`;
+            document.getElementById('yearly-sales').textContent = `NPR ${yearlySales}`;
+            document.getElementById('open-tables').textContent = openTables;
+        }
+        
+        // Render sales history
+        function renderSalesHistory() {
+            const data = getData();
+            const salesHistoryBody = document.getElementById('sales-history');
+            
+            salesHistoryBody.innerHTML = '';
+            
+            // Show recent 20 sales
+            const recentSales = [...data.salesHistory]
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .slice(0, 20);
+            
+            if (recentSales.length === 0) {
+                salesHistoryBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: var(--gray);">
+                            No sales history yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            recentSales.forEach(sale => {
+                const saleDate = new Date(sale.timestamp);
+                const dateString = saleDate.toLocaleDateString();
+                const timeString = saleDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                // Create payment method string
+                const paymentMethods = [];
+                if (sale.paymentMethods.cash > 0) paymentMethods.push(`Cash: NPR ${sale.paymentMethods.cash}`);
+                if (sale.paymentMethods.card > 0) paymentMethods.push(`Card: NPR ${sale.paymentMethods.card}`);
+                if (sale.paymentMethods.fonepay > 0) paymentMethods.push(`Fonepay: NPR ${sale.paymentMethods.fonepay}`);
+                if (sale.paymentMethods.due > 0) paymentMethods.push(`Due: NPR ${sale.paymentMethods.due}`);
+                
+                const paymentString = paymentMethods.join(', ');
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${dateString} ${timeString}</td>
+                    <td>${sale.tableId}</td>
+                    <td>NPR ${sale.totalAmount}</td>
+                    <td>${paymentString}</td>
+                    <td><span class="table-status success" style="display: inline-block;">SETTLED</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewBillDetails(${sale.id})">
+                            <i class="fas fa-eye"></i> Details
+                        </button>
+                    </td>
+                `;
+                
+                salesHistoryBody.appendChild(row);
+            });
+        }
+        
+        // Render stock items
+        function renderStockItems() {
+            const data = getData();
+            const stockContainer = document.getElementById('stock-items');
+            
+            stockContainer.innerHTML = '';
+            
+            data.stockItems.forEach(item => {
+                // Calculate stock percentage
+                const percentage = (item.currentStock / (item.alertLevel * 5)) * 100;
+                
+                // Determine stock level class
+                let levelClass = 'high';
+                if (percentage < 50) levelClass = 'medium';
+                if (percentage < 25) levelClass = 'low';
+                
+                const stockItem = document.createElement('div');
+                stockItem.className = 'menu-item';
+                stockItem.innerHTML = `
+                    <div class="menu-item-name">${item.name}</div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                        <span>Stock: ${item.currentStock} ${item.unit}</span>
+                        <span style="color: ${percentage < 25 ? 'var(--danger)' : percentage < 50 ? 'var(--warning)' : 'var(--success)'}">
+                            ${percentage.toFixed(1)}%
+                        </span>
+                    </div>
+                    <div class="stock-indicator">
+                        <div class="stock-level ${levelClass}" style="width: ${Math.min(percentage, 100)}%"></div>
+                    </div>
+                    <div style="font-size: 12px; color: var(--gray); margin-top: 5px;">Alert: ${item.alertLevel} ${item.unit}</div>
+                `;
+                
+                stockContainer.appendChild(stockItem);
+            });
+        }
+        
+        // Add expense
+        function addExpense() {
+            const description = prompt('Enter expense description:');
+            if (!description) return;
+            
+            const amount = prompt('Enter expense amount (NPR):');
+            if (!amount || isNaN(amount) || parseFloat(amount) <= 0) {
+                showNotification('Invalid amount', 'error');
+                return;
+            }
+            
+            const data = getData();
+            
+            const newExpense = {
+                id: data.expenses.length > 0 ? Math.max(...data.expenses.map(e => e.id)) + 1 : 1,
+                description: description,
+                amount: parseFloat(amount),
+                date: new Date().toISOString(),
+                category: 'General'
+            };
+            
+            data.expenses.push(newExpense);
+            saveData(data);
+            
+            showNotification(`Expense added: ${description} - NPR ${amount}`, 'success');
+        }
+        
+        // Create due account
+        function createDueAccount() {
+            const name = prompt('Enter customer name for due account:');
+            if (!name) return;
+            
+            const amount = prompt('Enter due amount (NPR):');
+            if (!amount || isNaN(amount) || parseFloat(amount) <= 0) {
+                showNotification('Invalid amount', 'error');
+                return;
+            }
+            
+            const data = getData();
+            
+            const newAccount = {
+                id: data.dueAccounts.length > 0 ? Math.max(...data.dueAccounts.map(a => a.id)) + 1 : 1,
+                name: name,
+                totalDue: parseFloat(amount),
+                paid: 0,
+                balance: parseFloat(amount),
+                history: []
+            };
+            
+            data.dueAccounts.push(newAccount);
+            saveData(data);
+            
+            showNotification(`Due account created for ${name} - NPR ${amount}`, 'success');
+        }
+        
+        // View history
+        function viewHistory() {
+            // For demo, show all sales history
+            alert('Viewing all sales history. Check the Sales & Settlement Details table below.');
+        }
+        
+        // View bill details
+        function viewBillDetails(saleId) {
+            const data = getData();
+            const sale = data.salesHistory.find(s => s.id === saleId);
+            
+            if (!sale) {
+                showNotification('Sale record not found', 'error');
+                return;
+            }
+            
+            // Find order
+            const order = data.orders.find(o => o.id === sale.orderId);
+            
+            let details = `Bill Details for Table ${sale.tableId}\n`;
+            details += `Date: ${new Date(sale.timestamp).toLocaleString()}\n`;
+            details += `Total: NPR ${sale.totalAmount}\n\n`;
+            details += `Payment Methods:\n`;
+            details += `- Cash: NPR ${sale.paymentMethods.cash}\n`;
+            details += `- Card: NPR ${sale.paymentMethods.card}\n`;
+            details += `- Fonepay: NPR ${sale.paymentMethods.fonepay}\n`;
+            details += `- Due: NPR ${sale.paymentMethods.due}\n\n`;
+            
+            if (order) {
+                details += `Order Items:\n`;
+                order.items.forEach(item => {
+                    const menuItem = data.menuItems.find(m => m.id === item.id);
+                    if (menuItem) {
+                        details += `- ${menuItem.name} x${item.quantity}: NPR ${menuItem.price * item.quantity}\n`;
+                    }
+                });
+            }
+            
+            alert(details);
+        }
+        
+        // Load yesterday's data (simulated)
+        function loadYesterdayData() {
+            // For demo, we'll add some sample yesterday data if none exists
+            const data = getData();
+            
+            // Check if we have yesterday data already
+            const hasYesterdayData = data.salesHistory.some(sale => {
+                const saleDate = new Date(sale.timestamp);
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                return saleDate.toDateString() === yesterday.toDateString();
+            });
+            
+            if (!hasYesterdayData) {
+                // Add sample yesterday data for demo
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                // Sample yesterday sales
+                const yesterdaySales = [
+                    {tableId: 5, totalAmount: 1250, paymentMethods: {cash: 1250, card: 0, fonepay: 0, due: 0}},
+                    {tableId: 12, totalAmount: 3200, paymentMethods: {cash: 2000, card: 1200, fonepay: 0, due: 0}},
+                    {tableId: 8, totalAmount: 850, paymentMethods: {cash: 0, card: 0, fonepay: 850, due: 0}},
+                    {tableId: 22, totalAmount: 2100, paymentMethods: {cash: 1000, card: 0, fonepay: 0, due: 1100}},
+                ];
+                
+                yesterdaySales.forEach((sale, index) => {
+                    const saleDate = new Date(yesterday);
+                    saleDate.setHours(10 + index * 2, 30, 0);
+                    
+                    const salesRecord = {
+                        id: data.salesHistory.length > 0 ? Math.max(...data.salesHistory.map(s => s.id)) + 1 : 1,
+                        tableId: sale.tableId,
+                        orderId: 1000 + index,
+                        totalAmount: sale.totalAmount,
+                        paymentMethods: sale.paymentMethods,
+                        dueAccountId: sale.paymentMethods.due > 0 ? 1 : null,
+                        timestamp: saleDate.toISOString(),
+                        settled: true
+                    };
+                    
+                    data.salesHistory.push(salesRecord);
+                });
+                
+                saveData(data);
+                console.log('Sample yesterday data loaded for demo');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            
+            // Set type
+            notification.className = 'notification';
+            notification.classList.add(type);
+            
+            // Show notification
+            notification.classList.add('active');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+        
+        // Global functions for HTML onclick handlers
+        window.startNewOrder = startNewOrder;
+        window.showOrderForTable = showOrderForTable;
+        window.changeOrderItemQuantity = changeOrderItemQuantity;
+        window.removeOrderItem = removeOrderItem;
+        window.checkKitchenOrder = checkKitchenOrder;
+        window.showBillingModal = showBillingModal;
+        window.viewBillDetails = viewBillDetails;
+    </script>
+</body>
+</html>
